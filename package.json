@@ -1,0 +1,13 @@
+{
+  "name": "chromashift-color-game",
+  "version": "1.0.0",
+  "description": "Premium Choose the Odd Color Game inspired by Kuku Kube",
+  "main": "index.html",
+  "scripts": {
+    "dev": "http-server -p 8080 -c-1",
+    "start": "http-server -p 8080 -c-1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

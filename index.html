@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChromaShift - Choose the Odd Color Game</title>
+  <meta name="description" content="Test your designer eyes! Find the single odd color among the tiles. The difference gets smaller as your streak grows. Can you cross level 150?">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Screen red flash on error -->
+  <div id="screen-flash" aria-hidden="true"></div>
+
+  <!-- Particle canvas for celebrating milestone streaks -->
+  <canvas id="celebration-canvas"></canvas>
+
+  <div class="app-layout">
+    <div class="game-container">
+    <!-- Header Logo & Subtitle -->
+    <header>
+      <div class="logo-container">
+        <h1>ChromaShift</h1>
+      </div>
+      <p id="game-tagline">Find the odd color tile. Test your eyes!</p>
+    </header>
+
+    <!-- Stats Dashboard (Glassmorphic) -->
+    <div class="dashboard" role="region" aria-label="Game Stats Dashboard">
+      <!-- Streak Column -->
+      <div class="stat-group">
+        <span class="stat-label" id="score-label-text">Streak</span>
+        <span class="stat-value highlight" id="streak-val">0</span>
+        <div class="stat-label" style="font-size: 0.6rem; margin-top: 0.15rem; color: var(--text-muted);">
+          BEST: <span id="best-streak-val">0</span>
+        </div>
+      </div>
+
+      <!-- Lives (Hearts) Column -->
+      <div class="stat-group">
+        <span class="stat-label" id="lives-label-text">Lives</span>
+        <div class="lives-container" id="hearts-container" aria-label="3 lives remaining">
+          <!-- Hearts generated dynamically, starting with 3 -->
+        </div>
+      </div>
+
+      <!-- Grid Dimension Column -->
+      <div class="stat-group">
+        <span class="stat-label">Grid</span>
+        <span class="stat-value" id="grid-val">2x2</span>
+      </div>
+
+      <!-- Progress bar for Time Attack mode -->
+      <div class="timer-bar-container" id="timer-container" aria-label="Time remaining progress bar">
+        <div class="timer-bar" id="timer-bar" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <!-- Play Area Color Grid -->
+    <main class="play-area" id="play-area" role="grid" aria-label="Color grid selection area">
+      <!-- Tiles populated dynamically via JS -->
+    </main>
+
+    <!-- Controls Row -->
+    <section class="controls" aria-label="Game Controls">
+      <button class="btn btn-secondary" id="reshuffle-btn" aria-label="Reshuffle current colors">
+        <svg class="spin" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/>
+        </svg>
+        Reshuffle Grid
+      </button>
+
+      <button class="btn btn-secondary btn-icon" id="settings-btn" title="Settings" aria-label="Open settings panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+        </svg>
+      </button>
+
+      <button class="btn btn-secondary btn-icon" id="how-to-play-btn" title="How to Play" aria-label="Open how to play instructions">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+        </svg>
+      </button>
+    </section>
+
+
+    </div>
+
+    <!-- Ranks Panel Sidebar -->
+    <aside class="ranks-panel" aria-label="Who You Can Be Reference">
+      <h2>Who You Can Be</h2>
+      <div class="ranks-list" id="ranks-sidebar-list">
+        <div class="rank-item" data-rank-min="0" data-rank-max="9">
+          <span class="rank-score">0 - 9</span>
+          <span class="rank-name">Blind Bat 🦇</span>
+        </div>
+        <div class="rank-item" data-rank-min="10" data-rank-max="24">
+          <span class="rank-score">10 - 24</span>
+          <span class="rank-name">Average Human 👤</span>
+        </div>
+        <div class="rank-item" data-rank-min="25" data-rank-max="49">
+          <span class="rank-score">25 - 49</span>
+          <span class="rank-name">Hawk Eye 🦅</span>
+        </div>
+        <div class="rank-item" data-rank-min="50" data-rank-max="79">
+          <span class="rank-score">50 - 79</span>
+          <span class="rank-name">Color Master 🎨</span>
+        </div>
+        <div class="rank-item" data-rank-min="80" data-rank-max="119">
+          <span class="rank-score">80 - 119</span>
+          <span class="rank-name">Chameleon 🦎</span>
+        </div>
+        <div class="rank-item" data-rank-min="120" data-rank-max="149">
+          <span class="rank-score">120 - 149</span>
+          <span class="rank-name">Visual Prophet 👁️</span>
+        </div>
+        <div class="rank-item" data-rank-min="150" data-rank-max="Infinity">
+          <span class="rank-score">150+</span>
+          <span class="rank-name">Superhuman Vision ⚡</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button class="modal-close" id="settings-close" aria-label="Close settings">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Game Mode Segmented Control -->
+        <div style="margin-bottom: 1.5rem;">
+          <span class="setting-name">Game Mode</span>
+          <div class="segmented-control" id="mode-control" role="radiogroup" aria-label="Game Mode Selection">
+            <button class="segment-btn active" data-mode="classic" role="radio" aria-checked="true">Classic</button>
+            <button class="segment-btn" data-mode="time" role="radio" aria-checked="false">Time Attack</button>
+            <button class="segment-btn" data-mode="zen" role="radio" aria-checked="false">Zen</button>
+          </div>
+        </div>
+
+        <!-- Difficulty Segmented Control -->
+        <div style="margin-bottom: 1.5rem;">
+          <span class="setting-name">Base Difficulty</span>
+          <div class="segmented-control" id="difficulty-control" role="radiogroup" aria-label="Difficulty Selection">
+            <button class="segment-btn" data-diff="easy" role="radio" aria-checked="false">Easy</button>
+            <button class="segment-btn active" data-diff="medium" role="radio" aria-checked="true">Normal</button>
+            <button class="segment-btn" data-diff="hard" role="radio" aria-checked="false">Hard</button>
+            <button class="segment-btn" data-diff="insane" role="radio" aria-checked="false">Insane</button>
+          </div>
+        </div>
+
+        <!-- Audio toggle -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <span class="setting-name">Sound Effects</span>
+            <span class="setting-desc">Synth chimes for tile clicks</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="sound-toggle" checked aria-label="Toggle sound effects">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Colorblind toggle -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <span class="setting-name">Colorblind Assist</span>
+            <span class="setting-desc">Adds a subtle marker to the odd tile</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="colorblind-toggle" aria-label="Toggle colorblind assistance">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: How to Play -->
+  <div class="modal-overlay" id="how-to-play-modal" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="how-to-title">How to Play</h2>
+        <button class="modal-close" id="how-to-close" aria-label="Close directions">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="how-to-play-content">
+        <div class="how-to-play-step">
+          <span class="step-num">1</span>
+          <div class="step-text">
+            Look at the grid of color tiles. <strong>One tile</strong> is painted a slightly different shade.
+          </div>
+        </div>
+
+        <div class="how-to-play-step">
+          <span class="step-num">2</span>
+          <div class="step-text">
+            Tap or click that <strong>odd tile</strong>. Correct choices increase your score and make the grid grow.
+          </div>
+        </div>
+
+        <div class="how-to-play-step">
+          <span class="step-num">3</span>
+          <div class="step-text">
+            In <strong>Classic</strong> mode, you have 3 lives. In <strong>Time Attack</strong>, you have 60 seconds. In <strong>Zen</strong>, you can practice indefinitely.
+          </div>
+        </div>
+
+
+
+        <button class="btn btn-primary" id="how-to-play-close-btn" style="margin-top: 1rem; width: 100%; justify-content: center;">
+          Got it, let's play!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Game Over -->
+  <div class="modal-overlay" id="game-over-modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title" data-prevent-close-overlay="true">
+    <div class="modal-content">
+      <div class="game-over-stats">
+        <h2 class="game-over-title" id="game-over-title">Game Over</h2>
+        <p class="game-over-subtitle" id="game-over-reason">You ran out of lives!</p>
+
+        <div class="score-badge-container">
+          <div class="score-badge">
+            <span class="score-label" id="modal-score-label">Streak</span>
+            <span class="score-val" id="modal-score-val">0</span>
+            <div id="new-high-score-badge" class="new-best-badge" style="display: none;">New Best!</div>
+          </div>
+        </div>
+
+        <div class="detail-stats-grid">
+          <div class="detail-stat-card">
+            <span class="detail-stat-val" id="stats-best">0</span>
+            <span class="detail-stat-lbl">Best Streak</span>
+          </div>
+          <div class="detail-stat-card">
+            <span class="detail-stat-val" id="stats-clicked">0</span>
+            <span class="detail-stat-lbl">Tiles Cleared</span>
+          </div>
+          <div class="detail-stat-card">
+            <span class="detail-stat-val" id="stats-difficulty" style="text-transform: capitalize;">Medium</span>
+            <span class="detail-stat-lbl">Difficulty</span>
+          </div>
+          <div class="detail-stat-card">
+            <span class="detail-stat-val" id="stats-rank">Novice</span>
+            <span class="detail-stat-lbl">Who You Are</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-over-ctas">
+        <button class="btn btn-secondary" id="game-over-settings-btn">
+          Settings
+        </button>
+        <button class="btn btn-primary" id="play-again-btn" style="justify-content: center;">
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load sound synthesis and main game logic -->
+  <script src="sounds.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
